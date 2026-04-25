@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Regras — Simulador de Remuneração Variável 2025 (Negócios)</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e8ecf1;
+      --muted: #9aa5b1;
+      --accent: #3d8fd6;
+      --border: #2d3a4d;
+      --ok: #34a853;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1.25rem 3rem;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 600;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.75rem; }
+    h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin: 2rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; color: #c5d0dc; }
+    p, li { color: #d0dae6; }
+    ul { padding-left: 1.25rem; }
+    li { margin: 0.35rem 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .note {
+      border-left: 3px solid var(--ok);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+    }
+    th { background: #243044; color: #cfe3f5; font-weight: 600; }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    code { background: #243044; padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.86em; }
+    .grid-2 { display: grid; gap: 1rem; }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .src { font-size: 0.8rem; color: var(--muted); margin-top: 2.5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Simulador de Remuneração Variável — Negócios</h1>
+    <p class="subtitle">Regras e tabelas extraídas da planilha <em>Simulador Remuneração Variável 2025 — Negócios — Ajuste Acordo</em> (aba <strong>Tabelas</strong> e <strong>Simulador 2025.1</strong>).</p>
+
+    <div class="note">
+      <strong>Vigência (texto da planilha):</strong> simulador atualizado com vigência a partir do desempenho de <strong>jun/25</strong>.
+    </div>
+
+    <h2>1. Objetivo do simulador</h2>
+    <p>O arquivo calcula o valor em reais da remuneração variável (RV) com base no <strong>cargo</strong>, no <strong>mercado</strong> (1, 2 ou 3) e nos resultados dos quatro indicadores ponderados, podendo incluir <strong>bônus de gestão</strong> no incremento de mercado, conforme a função. O valor final é limitado ao <strong>valor de referência do cargo</strong>.</p>
+
+    <h2>2. Entradas obrigatórias (passo a passo da planilha)</h2>
+    <div class="card">
+      <ol>
+        <li><strong>Cargo</strong> — deve coincidir com um dos cargos cadastrados na tabela de valores de referência (lista exata na seção 6).</li>
+        <li><strong>Mercado</strong> — informar <code>Mercado 1</code>, <code>Mercado 2</code> ou <code>Mercado 3</code>.</li>
+        <li><strong>Quantidade de Agentes (Gestão e Assistentes)</strong> — usada como denominador para médias quando o cargo não é “Agente de Microcrédito Urbano”.</li>
+        <li><strong>Incremento de Mercado</strong> — valor total do indicador.</li>
+        <li><strong>Valor de Desembolso</strong> — total; para cargos diferentes de Agente, calcula-se também o <strong>desembolso médio</strong> = total ÷ quantidade de agentes.</li>
+        <li><strong>Reembolso Previsto</strong> e <strong>Reembolso Realizado</strong> — para obter <strong>% Reembolso</strong> = reembolso realizado ÷ previsto (arredondado a 4 decimais).</li>
+        <li><strong>Valor em Atraso (Posição)</strong> e <strong>Carteira Ativa (Posição)</strong> — para <strong>% Adimplência</strong> = <code>ARRED(1 − (atraso ÷ carteira), 4)</code>.</li>
+      </ol>
+    </div>
+
+    <h2>3. Pesos dos indicadores (fixos na planilha)</h2>
+    <table>
+      <thead>
+        <tr><th>Indicador</th><th class="num">Peso</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Incremento de Mercado</td><td class="num">0,35</td></tr>
+        <tr><td>Desembolso</td><td class="num">0,30</td></tr>
+        <tr><td>Reembolso</td><td class="num">0,15</td></tr>
+        <tr><td>Adimplência</td><td class="num">0,20</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Regras de cálculo por bloco</h2>
+
+    <h3>4.1 Incremento de mercado — fator e média</h3>
+    <ul>
+      <li>Se o cargo for <strong>Agente de Microcrédito Urbano</strong>, o “Incremento Médio (Gestão e Assistentes)” fica <strong>zero</strong> na planilha; o fator de incremento é obtido por busca na tabela do mercado escolhido usando o <strong>incremento de mercado total</strong> (não a média).</li>
+      <li>Para os demais cargos, o incremento médio é <code>ARRED(incremento total ÷ quantidade de agentes, 0)</code> e o fator vem da mesma tabela de mercado, usando esse <strong>médio</strong>.</li>
+      <li>A busca nas tabelas de mercado é do tipo <em>aproximada por limite superior</em> (equivalente a <code>PROCV(..., 2, 1)</code> no Excel): dado o número de incrementos (1, 2, 3…), retorna-se o <strong>fator</strong> correspondente à faixa.</li>
+    </ul>
+
+    <h3>4.2 Bônus de gestão sobre o incremento</h3>
+    <ul>
+      <li>Cargos <strong>Agente de Microcrédito Urbano</strong> e <strong>Assistente Adm. De Unidade</strong> não recebem percentual de bônus (o multiplicador de bônus é <strong>0</strong>).</li>
+      <li>Para <strong>Coordenador de Carteira</strong>, <strong>Coordenador de Unidade</strong>, <strong>Coordenador Regional</strong> e <strong>Gerente de Operações</strong>, aplica-se o percentual da tabela “Incremento de Mercado — Função / Bônus” (seção 6).</li>
+      <li><strong>Valor de Bônus (Gestão)</strong> = <code>(Fator Incremento × Peso 0,35 × Valor de referência do cargo) × % bônus</code>, pois na planilha: Valor Incremento = <code>E29 × E30 × E38</code> e Bônus = <code>E16 × E31</code>.</li>
+    </ul>
+
+    <h3>4.3 Desembolso — fator e valor monetário do indicador</h3>
+    <ul>
+      <li>Se o cargo for <strong>Agente de Microcrédito Urbano</strong>, o fator de desembolso é buscado na tabela de faixas usando o <strong>valor de desembolso total</strong>.</li>
+      <li>Para os outros cargos, usa-se o <strong>desembolso médio</strong> (total ÷ quantidade de agentes).</li>
+      <li><strong>Valor Desembolso (R$)</strong> = <code>Fator Desembolso × Peso 0,30 × Valor de referência do cargo</code>.</li>
+    </ul>
+
+    <h3>4.4 Reembolso</h3>
+    <ul>
+      <li>O fator é obtido por busca aproximada na tabela “% × Fator” conforme o <strong>% Reembolso</strong> alcançado.</li>
+      <li><strong>Valor Reembolso (R$)</strong> = <code>Fator × Peso 0,15 × Valor de referência do cargo</code>.</li>
+    </ul>
+
+    <h3>4.5 Adimplência</h3>
+    <ul>
+      <li>O fator é obtido por busca aproximada na tabela de <strong>% adimplência</strong> × <strong>fator</strong> (primeiro bloco de colunas da planilha; intervalo usado no cálculo: colunas L e M).</li>
+      <li><strong>Valor Adimplência (R$)</strong> = <code>Fator × Peso 0,20 × Valor de referência do cargo</code>.</li>
+    </ul>
+
+    <h3>4.6 Valor total da RV</h3>
+    <ul>
+      <li>Soma dos valores: <strong>Incremento de Mercado (R$)</strong> + <strong>Bônus (Gestão)</strong> + <strong>Desembolso (R$)</strong> + <strong>Reembolso (R$)</strong> + <strong>Adimplência (R$)</strong>.</li>
+      <li>Se essa soma for <strong>maior</strong> que o <strong>valor de referência do cargo</strong>, o total da RV é <strong>limitado</strong> ao valor de referência (teto).</li>
+    </ul>
+
+    <p class="note"><strong>Nota reproduzida da planilha:</strong> a soma dos indicadores + bônus não pode ultrapassar o valor de referência por cargo (a planilha aplica esse teto automaticamente).</p>
+
+    <h2>5. Tabelas de fatores (conteúdo da aba Tabelas)</h2>
+
+    <div class="grid-2">
+      <div>
+        <h3>Mercado 1 — incremento × fator</h3>
+        <table>
+          <thead><tr><th class="num">Incremento</th><th class="num">Fator</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">0,25</td></tr>
+            <tr><td class="num">2</td><td class="num">0,50</td></tr>
+            <tr><td class="num">3</td><td class="num">0,75</td></tr>
+            <tr><td class="num">4</td><td class="num">1,00</td></tr>
+            <tr><td class="num">5</td><td class="num">1,075</td></tr>
+            <tr><td class="num">6</td><td class="num">1,15</td></tr>
+            <tr><td class="num">7</td><td class="num">1,225</td></tr>
+            <tr><td class="num">8</td><td class="num">1,30</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Mercado 2 — incremento × fator</h3>
+        <table>
+          <thead><tr><th class="num">Incremento</th><th class="num">Fator</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">0,20</td></tr>
+            <tr><td class="num">2</td><td class="num">0,40</td></tr>
+            <tr><td class="num">3</td><td class="num">0,60</td></tr>
+            <tr><td class="num">4</td><td class="num">0,80</td></tr>
+            <tr><td class="num">5</td><td class="num">1,00</td></tr>
+            <tr><td class="num">6</td><td class="num">1,075</td></tr>
+            <tr><td class="num">7</td><td class="num">1,15</td></tr>
+            <tr><td class="num">8</td><td class="num">1,225</td></tr>
+            <tr><td class="num">9</td><td class="num">1,30</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>Mercado 3 — incremento × fator</h3>
+    <table>
+      <thead><tr><th class="num">Incremento</th><th class="num">Fator</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">0,15</td></tr>
+        <tr><td class="num">2</td><td class="num">0,30</td></tr>
+        <tr><td class="num">3</td><td class="num">0,45</td></tr>
+        <tr><td class="num">4</td><td class="num">0,60</td></tr>
+        <tr><td class="num">5</td><td class="num">0,80</td></tr>
+        <tr><td class="num">6</td><td class="num">1,00</td></tr>
+        <tr><td class="num">7</td><td class="num">1,075</td></tr>
+        <tr><td class="num">8</td><td class="num">1,15</td></tr>
+        <tr><td class="num">9</td><td class="num">1,225</td></tr>
+        <tr><td class="num">10</td><td class="num">1,30</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Desembolso — faixa (R$) × fator</h3>
+    <p style="color:var(--muted);font-size:0.9rem;">Uso: Agente com <strong>total</strong>; demais cargos com <strong>média por agente</strong>. Busca aproximada por faixa.</p>
+    <table>
+      <thead><tr><th class="num">Faixa (R$)</th><th class="num">Fator</th></tr></thead>
+      <tbody>
+        <tr><td class="num">100.000</td><td class="num">0,01</td></tr>
+        <tr><td class="num">110.000</td><td class="num">0,015</td></tr>
+        <tr><td class="num">120.000</td><td class="num">0,03</td></tr>
+        <tr><td class="num">130.000</td><td class="num">0,045</td></tr>
+        <tr><td class="num">140.000</td><td class="num">0,06</td></tr>
+        <tr><td class="num">150.000</td><td class="num">0,075</td></tr>
+        <tr><td class="num">160.000</td><td class="num">0,09</td></tr>
+        <tr><td class="num">170.000</td><td class="num">0,105</td></tr>
+        <tr><td class="num">180.000</td><td class="num">0,12</td></tr>
+        <tr><td class="num">190.000</td><td class="num">0,135</td></tr>
+        <tr><td class="num">200.000</td><td class="num">0,15</td></tr>
+        <tr><td class="num">210.000</td><td class="num">0,185</td></tr>
+        <tr><td class="num">220.000</td><td class="num">0,22</td></tr>
+        <tr><td class="num">230.000</td><td class="num">0,255</td></tr>
+        <tr><td class="num">240.000</td><td class="num">0,29</td></tr>
+        <tr><td class="num">250.000</td><td class="num">0,325</td></tr>
+        <tr><td class="num">260.000</td><td class="num">0,36</td></tr>
+        <tr><td class="num">270.000</td><td class="num">0,395</td></tr>
+        <tr><td class="num">280.000</td><td class="num">0,43</td></tr>
+        <tr><td class="num">290.000</td><td class="num">0,465</td></tr>
+        <tr><td class="num">300.000</td><td class="num">0,5</td></tr>
+        <tr><td class="num">310.000</td><td class="num">0,55</td></tr>
+        <tr><td class="num">320.000</td><td class="num">0,6</td></tr>
+        <tr><td class="num">330.000</td><td class="num">0,65</td></tr>
+        <tr><td class="num">340.000</td><td class="num">0,7</td></tr>
+        <tr><td class="num">350.000</td><td class="num">0,75</td></tr>
+        <tr><td class="num">360.000</td><td class="num">0,8</td></tr>
+        <tr><td class="num">370.000</td><td class="num">0,85</td></tr>
+        <tr><td class="num">380.000</td><td class="num">0,9</td></tr>
+        <tr><td class="num">390.000</td><td class="num">0,95</td></tr>
+        <tr><td class="num">400.000</td><td class="num">1</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Reembolso — % realizado × fator</h3>
+    <table>
+      <thead><tr><th class="num">% reembolso</th><th class="num">Fator</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0,90</td><td class="num">0,05</td></tr>
+        <tr><td class="num">0,905</td><td class="num">0,10</td></tr>
+        <tr><td class="num">0,91</td><td class="num">0,20</td></tr>
+        <tr><td class="num">0,915</td><td class="num">0,30</td></tr>
+        <tr><td class="num">0,92</td><td class="num">0,40</td></tr>
+        <tr><td class="num">0,925</td><td class="num">0,50</td></tr>
+        <tr><td class="num">0,93</td><td class="num">0,60</td></tr>
+        <tr><td class="num">0,935</td><td class="num">0,70</td></tr>
+        <tr><td class="num">0,94</td><td class="num">0,80</td></tr>
+        <tr><td class="num">0,945</td><td class="num">0,90</td></tr>
+        <tr><td class="num">0,95</td><td class="num">1,00</td></tr>
+        <tr><td class="num">0,955</td><td class="num">1,04</td></tr>
+        <tr><td class="num">0,96</td><td class="num">1,08</td></tr>
+        <tr><td class="num">0,965</td><td class="num">1,12</td></tr>
+        <tr><td class="num">0,97</td><td class="num">1,16</td></tr>
+        <tr><td class="num">0,98</td><td class="num">1,20</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Adimplência — % adimplência × fator (colunas usadas no PROCV da planilha)</h3>
+    <table>
+      <thead><tr><th class="num">% adimplência</th><th class="num">Fator</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0,9301</td><td class="num">0,02439</td></tr>
+        <tr><td class="num">0,931</td><td class="num">0,04878</td></tr>
+        <tr><td class="num">0,932</td><td class="num">0,07317</td></tr>
+        <tr><td class="num">0,933</td><td class="num">0,09756</td></tr>
+        <tr><td class="num">0,934</td><td class="num">0,12195</td></tr>
+        <tr><td class="num">0,935</td><td class="num">0,14634</td></tr>
+        <tr><td class="num">0,936</td><td class="num">0,17073</td></tr>
+        <tr><td class="num">0,937</td><td class="num">0,19512</td></tr>
+        <tr><td class="num">0,938</td><td class="num">0,21951</td></tr>
+        <tr><td class="num">0,939</td><td class="num">0,24390</td></tr>
+        <tr><td class="num">0,94</td><td class="num">0,26829</td></tr>
+        <tr><td class="num">0,941</td><td class="num">0,29268</td></tr>
+        <tr><td class="num">0,942</td><td class="num">0,31707</td></tr>
+        <tr><td class="num">0,943</td><td class="num">0,34146</td></tr>
+        <tr><td class="num">0,944</td><td class="num">0,36585</td></tr>
+        <tr><td class="num">0,945</td><td class="num">0,39024</td></tr>
+        <tr><td class="num">0,946</td><td class="num">0,41463</td></tr>
+        <tr><td class="num">0,947</td><td class="num">0,43902</td></tr>
+        <tr><td class="num">0,948</td><td class="num">0,46341</td></tr>
+        <tr><td class="num">0,949</td><td class="num">0,48780</td></tr>
+        <tr><td class="num">0,95</td><td class="num">0,51220</td></tr>
+        <tr><td class="num">0,951</td><td class="num">0,53659</td></tr>
+        <tr><td class="num">0,952</td><td class="num">0,56098</td></tr>
+        <tr><td class="num">0,953</td><td class="num">0,58537</td></tr>
+        <tr><td class="num">0,954</td><td class="num">0,60976</td></tr>
+        <tr><td class="num">0,955</td><td class="num">0,63415</td></tr>
+        <tr><td class="num">0,956</td><td class="num">0,65854</td></tr>
+        <tr><td class="num">0,957</td><td class="num">0,68293</td></tr>
+        <tr><td class="num">0,958</td><td class="num">0,70732</td></tr>
+        <tr><td class="num">0,959</td><td class="num">0,73171</td></tr>
+        <tr><td class="num">0,96</td><td class="num">0,75610</td></tr>
+        <tr><td class="num">0,961</td><td class="num">0,78049</td></tr>
+        <tr><td class="num">0,962</td><td class="num">0,80488</td></tr>
+        <tr><td class="num">0,963</td><td class="num">0,82927</td></tr>
+        <tr><td class="num">0,964</td><td class="num">0,85366</td></tr>
+        <tr><td class="num">0,965</td><td class="num">0,87805</td></tr>
+        <tr><td class="num">0,966</td><td class="num">0,90244</td></tr>
+        <tr><td class="num">0,967</td><td class="num">0,92683</td></tr>
+        <tr><td class="num">0,968</td><td class="num">0,95122</td></tr>
+        <tr><td class="num">0,969</td><td class="num">0,97561</td></tr>
+        <tr><td class="num">0,97</td><td class="num">1,00</td></tr>
+        <tr><td class="num">0,971</td><td class="num">1,03</td></tr>
+        <tr><td class="num">0,972</td><td class="num">1,06</td></tr>
+        <tr><td class="num">0,973</td><td class="num">1,09</td></tr>
+        <tr><td class="num">0,974</td><td class="num">1,12</td></tr>
+        <tr><td class="num">0,975</td><td class="num">1,15</td></tr>
+        <tr><td class="num">0,976</td><td class="num">1,18</td></tr>
+        <tr><td class="num">0,977</td><td class="num">1,21</td></tr>
+        <tr><td class="num">0,978</td><td class="num">1,24</td></tr>
+        <tr><td class="num">0,979</td><td class="num">1,27</td></tr>
+        <tr><td class="num">0,98</td><td class="num">1,30</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Valores de referência por cargo e bônus de função</h2>
+    <table>
+      <thead><tr><th>Cargo</th><th class="num">Valor de referência (R$)</th></tr></thead>
+      <tbody>
+        <tr><td>Agente de Microcrédito Urbano</td><td class="num">2.318,24</td></tr>
+        <tr><td>Coordenador de Unidade</td><td class="num">3.912,01</td></tr>
+        <tr><td>Coordenador de Carteira</td><td class="num">2.752,90</td></tr>
+        <tr><td>Assistente Adm. De Unidade</td><td class="num">869,33</td></tr>
+        <tr><td>Coordenador Regional</td><td class="num">5.176,63</td></tr>
+        <tr><td>Gerente de Operações</td><td class="num">6.860,44</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Bônus (% sobre o valor do incremento de mercado) — cargos de gestão elegíveis</h3>
+    <table>
+      <thead><tr><th>Função</th><th class="num">Bônus</th></tr></thead>
+      <tbody>
+        <tr><td>Coordenador de Carteira</td><td class="num">0,10 (10%)</td></tr>
+        <tr><td>Coordenador de Unidade</td><td class="num">0,20 (20%)</td></tr>
+        <tr><td>Coordenador Regional</td><td class="num">0,30 (30%)</td></tr>
+        <tr><td>Gerente de Operações</td><td class="num">0,40 (40%)</td></tr>
+      </tbody>
+    </table>
+
+    <p class="src">Documento gerado a partir da leitura técnica do arquivo Excel indicado; números e textos de cargo seguem a planilha. Formatação numérica em pt-BR (vírgula decimal) nas descrições em prosa; tabelas numéricas usam o mesmo padrão onde aplicável.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulador RV 2025 — Negócios (online)</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e8ecf1;
+      --muted: #9aa5b1;
+      --accent: #3d8fd6;
+      --accent-dim: #2a6aa3;
+      --border: #2d3a4d;
+      --input-bg: #121a24;
+      --ok: #34a853;
+      --warn: #f5a623;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+    a { color: var(--accent); }
+    .layout {
+      display: grid;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (min-width: 880px) {
+      .layout { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+    }
+    .card h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin: 0 0 0.85rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+    .field { margin-bottom: 0.75rem; }
+    input, select {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent-dim);
+      outline-offset: 1px;
+    }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+    .total-box {
+      background: linear-gradient(135deg, #1e3a5f 0%, var(--card) 100%);
+      border: 1px solid var(--accent-dim);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .total-box .label { font-size: 0.85rem; color: var(--muted); }
+    .total-box .value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-box .cap { font-size: 0.8rem; color: var(--warn); margin-top: 0.35rem; }
+    table.results {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.results th, table.results td {
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.5rem;
+      text-align: left;
+    }
+    table.results th { background: #243044; color: #cfe3f5; }
+    table.results td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .err {
+      background: rgba(220, 53, 69, 0.12);
+      border: 1px solid #a94442;
+      color: #f8b4b4;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+    }
+    footer { margin-top: 1.5rem; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Simulador de Remuneração Variável — Negócios</h1>
+    <p class="subtitle">Cálculo alinhado à planilha Excel (vigência a partir de jun/25). Preencha os campos; o resultado atualiza automaticamente.</p>
+
+    <div class="layout">
+      <div class="card">
+        <h2>Entradas</h2>
+        <div id="errBox" class="err" style="display:none;"></div>
+        <div class="field">
+          <label for="cargo">Cargo</label>
+          <select id="cargo"></select>
+        </div>
+        <div class="field">
+          <label for="mercado">Mercado</label>
+          <select id="mercado">
+            <option>Mercado 1</option>
+            <option>Mercado 2</option>
+            <option>Mercado 3</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qtdAgentes">Quantidade de Agentes (Gestão e Assistentes)</label>
+          <input type="number" id="qtdAgentes" min="0" step="1" value="50" />
+          <p class="hint">Usada no incremento médio e no desembolso médio (exceto Agente de Microcrédito Urbano no desembolso).</p>
+        </div>
+        <div class="field">
+          <label for="incremento">Incremento de Mercado (total)</label>
+          <input type="number" id="incremento" min="0" step="1" value="172" />
+        </div>
+        <div class="field">
+          <label for="desembolso">Valor de Desembolso (total)</label>
+          <input type="number" id="desembolso" min="0" step="1" value="17547000" />
+        </div>
+        <div class="field">
+          <label for="reembPrev">Reembolso Previsto</label>
+          <input type="number" id="reembPrev" min="0" step="1" value="63530332.27" />
+        </div>
+        <div class="field">
+          <label for="reembReal">Reembolso Realizado</label>
+          <input type="number" id="reembReal" min="0" step="1" value="60320541.69" />
+        </div>
+        <div class="field">
+          <label for="atraso">Valor em Atraso (Posição)</label>
+          <input type="number" id="atraso" min="0" step="0.01" value="13593904.66" />
+        </div>
+        <div class="field">
+          <label for="carteira">Carteira Ativa (Posição)</label>
+          <input type="number" id="carteira" min="0" step="0.01" value="294905898.37" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resultados</h2>
+        <div class="total-box">
+          <div class="label">Valor total da RV (R$)</div>
+          <div class="value" id="totalRv">—</div>
+          <div class="cap" id="capNote" style="display:none;"></div>
+        </div>
+        <table class="results">
+          <thead>
+            <tr><th>Descrição</th><th class="num">Valor</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <p class="hint" style="margin-top:0.75rem;">A soma dos componentes é limitada ao valor de referência do cargo, como na planilha.</p>
+      </div>
+    </div>
+
+    <footer>
+      Descrição das regras: <a href="regras-simulador-rv-negocios-2025.html">regras-simulador-rv-negocios-2025.html</a>
+    </footer>
+  </div>
+
+  <script>
+(function () {
+  'use strict';
+
+  const CARGO_AGENTE = 'Agente de Microcrédito Urbano';
+  const CARGO_ASSISTENTE = 'Assistente Adm. De Unidade';
+
+  const CARGO_REF = {
+    'Agente de Microcrédito Urbano': 2318.2391352988,
+    'Coordenador de Unidade': 3912.0092401712,
+    'Coordenador de Carteira': 2752.9007014621,
+    'Assistente Adm. De Unidade': 869.3341612669,
+    'Coordenador Regional': 5176.6316507304,
+    'Gerente de Operações': 6860.4420242119995
+  };
+
+  const CARGO_BONUS = {
+    'Coordenador de Carteira': 0.1,
+    'Coordenador de Unidade': 0.2,
+    'Coordenador Regional': 0.3,
+    'Gerente de Operações': 0.4
+  };
+
+  const PESO_INC = 0.35;
+  const PESO_DES = 0.3;
+  const PESO_REEM = 0.15;
+  const PESO_ADIM = 0.2;
+
+  const MERCADO1 = [[1, 0.25], [2, 0.5], [3, 0.75], [4, 1], [5, 1.075], [6, 1.15], [7, 1.2249999999999999], [8, 1.2999999999999998]];
+  const MERCADO2 = [[1, 0.2], [2, 0.4], [3, 0.6], [4, 0.8], [5, 1], [6, 1.075], [7, 1.15], [8, 1.2249999999999999], [9, 1.2999999999999998]];
+  const MERCADO3 = [[1, 0.15], [2, 0.3], [3, 0.45], [4, 0.6], [5, 0.8], [6, 1], [7, 1.075], [8, 1.15], [9, 1.2249999999999999], [10, 1.2999999999999998]];
+  const DESEMBOLSO = [[100000, 0.01], [110000, 0.015], [120000, 0.03], [130000, 0.045], [140000, 0.06], [150000, 0.075], [160000, 0.09], [170000, 0.105], [180000, 0.12], [190000, 0.135], [200000, 0.15], [210000, 0.185], [220000, 0.22], [230000, 0.255], [240000, 0.29], [250000, 0.325], [260000, 0.36], [270000, 0.395], [280000, 0.43], [290000, 0.465], [300000, 0.5], [310000, 0.55], [320000, 0.6], [330000, 0.65], [340000, 0.7], [350000, 0.75], [360000, 0.8], [370000, 0.85], [380000, 0.9], [390000, 0.95], [400000, 1]];
+  const REEMBOLSO = [[0.9, 0.05], [0.905, 0.1], [0.91, 0.2], [0.915, 0.3], [0.92, 0.4], [0.925, 0.5], [0.93, 0.6], [0.935, 0.7], [0.94, 0.8], [0.945, 0.9], [0.95, 1], [0.955, 1.04], [0.96, 1.08], [0.965, 1.12], [0.97, 1.16], [0.98, 1.2]];
+  const ADIMPL = [[0.9301, 0.024390243902439025], [0.931, 0.04878048780487805], [0.932, 0.07317073170731708], [0.933, 0.0975609756097561], [0.934, 0.12195121951219512], [0.935, 0.14634146341463414], [0.936, 0.17073170731707316], [0.937, 0.19512195121951217], [0.938, 0.2195121951219512], [0.939, 0.2439024390243902], [0.94, 0.26829268292682923], [0.941, 0.2926829268292683], [0.942, 0.3170731707317073], [0.943, 0.34146341463414637], [0.944, 0.3658536585365854], [0.945, 0.39024390243902446], [0.946, 0.4146341463414635], [0.947, 0.43902439024390255], [0.948, 0.4634146341463416], [0.949, 0.48780487804878064], [0.95, 0.5121951219512196], [0.951, 0.5365853658536587], [0.952, 0.5609756097560977], [0.953, 0.5853658536585368], [0.954, 0.6097560975609758], [0.955, 0.6341463414634149], [0.956, 0.6585365853658539], [0.957, 0.682926829268293], [0.958, 0.707317073170732], [0.959, 0.731707317073171], [0.96, 0.7560975609756101], [0.961, 0.7804878048780491], [0.962, 0.8048780487804882], [0.963, 0.8292682926829272], [0.964, 0.8536585365853663], [0.965, 0.8780487804878053], [0.966, 0.9024390243902444], [0.967, 0.9268292682926834], [0.968, 0.9512195121951225], [0.969, 0.9756097560975615], [0.97, 1.0000000000000004], [0.971, 1.03], [0.972, 1.06], [0.973, 1.09], [0.974, 1.12], [0.975, 1.1500000000000001], [0.976, 1.1800000000000002], [0.977, 1.2100000000000002], [0.978, 1.2400000000000002], [0.979, 1.2700000000000002], [0.98, 1.3000000000000003]];
+
+  function roundExcel(n, decimals) {
+    if (!Number.isFinite(n)) return NaN;
+    const m = Math.pow(10, decimals);
+    return Math.round(n * m + (n >= 0 ? 1e-12 : -1e-12)) / m;
+  }
+
+  /** PROCV com correspondência aproximada (primeira coluna ascendente): última linha com chave <= valor. */
+  function vlookupApprox(table, lookupValue) {
+    if (!table.length || lookupValue == null || !Number.isFinite(lookupValue)) return null;
+    if (lookupValue < table[0][0]) return null;
+    let idx = 0;
+    for (let i = 0; i < table.length; i++) {
+      if (table[i][0] <= lookupValue) idx = i;
+      else break;
+    }
+    return table[idx][1];
+  }
+
+  function mercadoTable(nome) {
+    if (nome === 'Mercado 1') return MERCADO1;
+    if (nome === 'Mercado 2') return MERCADO2;
+    return MERCADO3;
+  }
+
+  function fmt(n, d) {
+    if (n == null || !Number.isFinite(n)) return '—';
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function fmtPct(n, d) {
+    if (n == null || !Number.isFinite(n)) return '—';
+    return (n * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+  }
+
+  const cargoSel = document.getElementById('cargo');
+  Object.keys(CARGO_REF).forEach(function (c) {
+    const o = document.createElement('option');
+    o.value = c;
+    o.textContent = c;
+    cargoSel.appendChild(o);
+  });
+  cargoSel.value = 'Coordenador Regional';
+
+  const ids = ['mercado', 'qtdAgentes', 'incremento', 'desembolso', 'reembPrev', 'reembReal', 'atraso', 'carteira'];
+  const errBox = document.getElementById('errBox');
+  const tbody = document.getElementById('tbody');
+  const totalRv = document.getElementById('totalRv');
+  const capNote = document.getElementById('capNote');
+
+  function row(label, valueStr) {
+    return '<tr><td>' + label + '</td><td class="num">' + valueStr + '</td></tr>';
+  }
+
+  function compute() {
+    errBox.style.display = 'none';
+    errBox.textContent = '';
+
+    const cargo = cargoSel.value;
+    const mercado = document.getElementById('mercado').value;
+    const qtd = parseFloat(String(document.getElementById('qtdAgentes').value).replace(',', '.'), 10);
+    const incrementoTotal = parseFloat(String(document.getElementById('incremento').value).replace(',', '.'), 10);
+    const desembolsoTotal = parseFloat(String(document.getElementById('desembolso').value).replace(',', '.'), 10);
+    const reembPrev = parseFloat(String(document.getElementById('reembPrev').value).replace(',', '.'), 10);
+    const reembReal = parseFloat(String(document.getElementById('reembReal').value).replace(',', '.'), 10);
+    const atraso = parseFloat(String(document.getElementById('atraso').value).replace(',', '.'), 10);
+    const carteira = parseFloat(String(document.getElementById('carteira').value).replace(',', '.'), 10);
+
+    if (!CARGO_REF[cargo]) {
+      errBox.textContent = 'Cargo inválido.';
+      errBox.style.display = 'block';
+      return;
+    }
+    if (!Number.isFinite(qtd) || qtd < 0) {
+      errBox.textContent = 'Informe uma quantidade de agentes válida (≥ 0).';
+      errBox.style.display = 'block';
+      return;
+    }
+    if (cargo !== CARGO_AGENTE && qtd === 0) {
+      errBox.textContent = 'Para este cargo, a quantidade de agentes deve ser maior que zero (incremento e desembolso médios).';
+      errBox.style.display = 'block';
+      return;
+    }
+    if (!Number.isFinite(carteira) || carteira <= 0) {
+      errBox.textContent = 'Carteira ativa deve ser maior que zero.';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    const valorRef = CARGO_REF[cargo];
+    const tMercado = mercadoTable(mercado);
+
+    const incrementoMedio = cargo === CARGO_AGENTE
+      ? 0
+      : roundExcel(incrementoTotal / qtd, 0);
+
+    const chaveIncremento = cargo === CARGO_AGENTE ? incrementoTotal : incrementoMedio;
+    const fatorInc = vlookupApprox(tMercado, chaveIncremento);
+    const fatorIncSafe = fatorInc == null ? 0 : fatorInc;
+
+    const valorIncComponente = fatorIncSafe * PESO_INC * valorRef;
+
+    let pctBonus = 0;
+    if (cargo !== CARGO_AGENTE && cargo !== CARGO_ASSISTENTE && CARGO_BONUS[cargo] != null) {
+      pctBonus = CARGO_BONUS[cargo];
+    }
+    const valorBonus = valorIncComponente * pctBonus;
+
+    const desembolsoMedio = qtd > 0 ? desembolsoTotal / qtd : NaN;
+    const chaveDesembolso = cargo === CARGO_AGENTE ? desembolsoTotal : desembolsoMedio;
+    const fatorDes = vlookupApprox(DESEMBOLSO, chaveDesembolso);
+    const fatorDesSafe = fatorDes == null ? 0 : fatorDes;
+    const valorDes = fatorDesSafe * PESO_DES * valorRef;
+
+    let pctReem = 0;
+    if (Number.isFinite(reembPrev) && reembPrev > 0 && Number.isFinite(reembReal)) {
+      pctReem = roundExcel(reembReal / reembPrev, 4);
+    }
+    const fatorReem = vlookupApprox(REEMBOLSO, pctReem);
+    const fatorReemSafe = fatorReem == null ? 0 : fatorReem;
+    const valorReem = fatorReemSafe * PESO_REEM * valorRef;
+
+    const pctAdim = roundExcel(1 - atraso / carteira, 4);
+    const fatorAdim = vlookupApprox(ADIMPL, pctAdim);
+    const fatorAdimSafe = fatorAdim == null ? 0 : fatorAdim;
+    const valorAdim = fatorAdimSafe * PESO_ADIM * valorRef;
+
+    const soma = valorIncComponente + valorBonus + valorDes + valorReem + valorAdim;
+    const total = soma > valorRef ? valorRef : soma;
+    const aplicouTeto = soma > valorRef;
+
+    let html = '';
+    html += row('Incremento médio (Gestão e Assistentes)', cargo === CARGO_AGENTE ? '0 (Agente)' : fmt(incrementoMedio, 0));
+    html += row('Fator incremento de mercado', fmt(fatorIncSafe, 6));
+    html += row('Valor incremento de mercado (R$)', fmt(valorIncComponente, 6));
+    html += row('% bônus gestão (incremento)', fmtPct(pctBonus, 2));
+    html += row('Valor bônus gestão (R$)', fmt(valorBonus, 6));
+    html += row('Desembolso médio (para faixa)', cargo === CARGO_AGENTE ? '— (usa total)' : (Number.isFinite(desembolsoMedio) ? fmt(desembolsoMedio, 2) : '—'));
+    html += row('Fator desembolso', fmt(fatorDesSafe, 6));
+    html += row('Valor desembolso (R$)', fmt(valorDes, 6));
+    html += row('% reembolso', fmtPct(pctReem, 4));
+    html += row('Fator reembolso', fmt(fatorReemSafe, 6));
+    html += row('Valor reembolso (R$)', fmt(valorReem, 6));
+    html += row('% adimplência', fmtPct(pctAdim, 4));
+    html += row('Fator adimplência', fmt(fatorAdimSafe, 6));
+    html += row('Valor adimplência (R$)', fmt(valorAdim, 6));
+    html += row('Valor de referência do cargo (R$)', fmt(valorRef, 4));
+    html += row('Soma dos componentes (R$)', fmt(soma, 6));
+    tbody.innerHTML = html;
+
+    totalRv.textContent = fmt(total, 2);
+    if (aplicouTeto) {
+      capNote.style.display = 'block';
+      capNote.textContent = 'Aplicado teto: a soma ultrapassava o valor de referência; o total foi limitado a ' + fmt(valorRef, 2) + ' R$.';
+    } else {
+      capNote.style.display = 'none';
+    }
+  }
+
+  cargoSel.addEventListener('change', compute);
+  ids.forEach(function (id) {
+    document.getElementById(id).addEventListener('input', compute);
+    document.getElementById(id).addEventListener('change', compute);
+  });
+
+  compute();
+})();
+  </script>
+</body>
+</html>
